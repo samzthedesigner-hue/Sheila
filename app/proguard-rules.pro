@@ -1,0 +1,2 @@
+-keep class com.kai.assistant.** { *; }
+-keepattributes *Annotation*
