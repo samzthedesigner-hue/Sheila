@@ -1,4 +1,4 @@
-name: Kai Android Release Build
+name: Kai Android Model-Bundled Release
 
 on:
   push:
@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  assemble:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Set up JDK 17
@@ -24,15 +25,63 @@ jobs:
           gradle-version: "8.7"
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
       - name: Install Android 34 packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: Fetch and validate every required model and voice asset
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python3 -m pip install --disable-pip-version-check "huggingface_hub>=0.27,<2"
+          python3 tools/fetch_kai_models.py
+      - name: Verify model bundle before build
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          required = ["smollm2-135m.gguf", "mobilenet_v3_small.tflite",
+            "tiny_yolo_quant.tflite", "silero_vad.onnx",
+            "es_MX-cortana-19669-epoch-high.onnx",
+            "es_MX-cortana-19669-epoch-high.onnx.json"]
+          root = Path("app/src/main/assets/models")
+          for name in required:
+              p = root / name
+              if not p.is_file() or p.stat().st_size == 0:
+                  raise SystemExit(f"Required model asset missing/empty: {p}")
+              print(f"Verified {name}: {p.stat().st_size:,} bytes")
+          PY
       - name: Build release APK
-        run: gradle assembleRelease --no-daemon
-      - name: Upload APK
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Verify every model is inside the APK and calculate size
+        id: apk
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          for model in smollm2-135m.gguf mobilenet_v3_small.tflite tiny_yolo_quant.tflite silero_vad.onnx es_MX-cortana-19669-epoch-high.onnx es_MX-cortana-19669-epoch-high.onnx.json; do
+            unzip -l "$APK" | grep -F "assets/models/$model" >/dev/null || { echo "APK missing $model"; exit 1; }
+          done
+          BYTES="$(stat -c%s "$APK")"
+          SIZE_MB="$(awk "BEGIN {printf \"%.2f\", $BYTES / 1048576}")"
+          echo "apk_path=$APK" >> "$GITHUB_OUTPUT"
+          echo "apk_size_mb=$SIZE_MB" >> "$GITHUB_OUTPUT"
+          echo "### APK size: **$SIZE_MB MiB** ($BYTES bytes)" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$APK" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish public GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kai-${{ github.run_number }}
+          name: Kai build ${{ github.run_number }} — ${{ steps.apk.outputs.apk_size_mb }} MiB
+          body: |
+            Automated model-bundled Kai Android build.
+            APK size: ${{ steps.apk.outputs.apk_size_mb }} MiB.
+            All required model and voice files were verified inside the APK before publication.
+            Built from commit ${{ github.sha }}.
+          files: ${{ steps.apk.outputs.apk_path }}
+          fail_on_unmatched_files: true
+      - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: Kai-release-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: ${{ steps.apk.outputs.apk_path }}
           if-no-files-found: error
