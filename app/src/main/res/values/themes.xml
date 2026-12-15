@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.KaiDark" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:colorBackground">@color/kai_bg_black</item>
-        <item name="colorSurface">@color/kai_surface_dark</item>
-        <item name="colorPrimary">@color/kai_cyan</item>
-        <item name="android:textColorPrimary">@color/kai_text_primary</item>
-    </style>
-</resources>
+<resources><style name="Theme.KaiDark" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:colorAccent">@color/kai_cyan</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:statusBarColor">@color/kai_bg_black</item>
+    <item name="android:navigationBarColor">@color/kai_bg_black</item>
+    <item name="android:windowBackground">@color/kai_bg_black</item>
+</style></resources>
