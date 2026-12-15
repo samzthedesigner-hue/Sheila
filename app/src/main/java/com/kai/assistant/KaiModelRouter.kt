@@ -32,8 +32,8 @@ class KaiModelRouter(private val context: Context) {
         const val VISION_MODEL_PATH = "mobilenet_v3_small.tflite"
         const val YOLO_MODEL_PATH = "tiny_yolo_quant.tflite"
         const val VAD_MODEL_PATH = "silero_vad.onnx"
-        const val VOICE_MODEL_PATH = "es_MX-cortana-19669-epoch-high.onnx"
-        const val VOICE_CONFIG_PATH = "es_MX-cortana-19669-epoch-high.onnx.json"
+        const val VOICE_MODEL_PATH = "es_MX-Cortana-CE-Legacy.onnx"
+        const val VOICE_CONFIG_PATH = "es_MX-Cortana-CE-Legacy.onnx.json"
         private const val ASSET_DIR = "models"
     }
 
