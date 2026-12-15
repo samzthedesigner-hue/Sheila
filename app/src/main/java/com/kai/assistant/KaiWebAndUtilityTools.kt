@@ -124,41 +124,52 @@ class KaiWebAndUtilityTools(private val context: Context) {
     }
 
     private fun evalMath(expr: String): Double {
-        var idx = 0
-        fun parseExpr(): Double {
-            var v = parseTerm()
-            while (idx < expr.length && (expr[idx] == '+' || expr[idx] == '-')) {
-                val op = expr[idx++]
-                val rhs = parseTerm()
-                v = if (op == '+') v + rhs else v - rhs
+        class Parser(private val source: String) {
+            private var position = 0
+            fun parse(): Double {
+                val value = expression()
+                require(position == source.length) { "Unexpected input at position $position" }
+                return value
             }
-            return v
-        }
-        fun parseTerm(): Double {
-            var v = parseFactor()
-            while (idx < expr.length && (expr[idx] == '*' || expr[idx] == '/')) {
-                val op = expr[idx++]
-                val rhs = parseFactor()
-                v = if (op == '*') v * rhs else v / rhs
+            private fun expression(): Double {
+                var value = term()
+                while (position < source.length && (source[position] == '+' || source[position] == '-')) {
+                    val op = source[position++]
+                    val rhs = term()
+                    value = if (op == '+') value + rhs else value - rhs
+                }
+                return value
             }
-            return v
-        }
-        fun parseFactor(): Double {
-            if (idx < expr.length && expr[idx] == '+') { idx++; return parseFactor() }
-            if (idx < expr.length && expr[idx] == '-') { idx++; return -parseFactor() }
-            if (idx < expr.length && expr[idx] == '(') {
-                idx++
-                val v = parseExpr()
-                if (idx < expr.length && expr[idx] == ')') idx++
-                return v
+            private fun term(): Double {
+                var value = factor()
+                while (position < source.length && (source[position] == '*' || source[position] == '/')) {
+                    val op = source[position++]
+                    val rhs = factor()
+                    if (op == '/') require(rhs != 0.0) { "Division by zero" }
+                    value = if (op == '*') value * rhs else value / rhs
+                }
+                return value
             }
-            val start = idx
-            while (idx < expr.length && (expr[idx].isDigit() || expr[idx] == '.')) idx++
-            return expr.substring(start, idx).toDouble()
+            private fun factor(): Double {
+                if (position < source.length && (source[position] == '+' || source[position] == '-')) {
+                    val sign = source[position++]
+                    val value = factor()
+                    return if (sign == '-') -value else value
+                }
+                if (position < source.length && source[position] == '(') {
+                    position++
+                    val value = expression()
+                    require(position < source.length && source[position] == ')') { "Missing closing parenthesis" }
+                    position++
+                    return value
+                }
+                val start = position
+                while (position < source.length && (source[position].isDigit() || source[position] == '.')) position++
+                require(position > start) { "Expected a number at position $position" }
+                return source.substring(start, position).toDouble()
+            }
         }
-        val out = parseExpr()
-        require(idx == expr.length) { "Invalid character at $idx" }
-        return out
+        return Parser(expr).parse()
     }
 
     // 4. Copyable Code Markdown Formatter
