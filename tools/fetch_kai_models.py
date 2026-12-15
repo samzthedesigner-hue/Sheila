@@ -38,15 +38,15 @@ def main() -> None:
 
     # Cortana es-MX is gated: HF_TOKEN must have accepted access.
     voice_repo = "HirCoir/piper-voice-es_MX-Cortana-CE-Legacy"
-    fetch(voice_repo, "es_MX-cortana-19669-epoch-high.onnx",
-          "es_MX-cortana-19669-epoch-high.onnx")
-    fetch(voice_repo, "es_MX-cortana-19669-epoch-high.onnx.json",
-          "es_MX-cortana-19669-epoch-high.onnx.json")
+    fetch(voice_repo, "es_MX-Cortana-CE-Legacy.onnx",
+          "es_MX-Cortana-CE-Legacy.onnx")
+    fetch(voice_repo, "es_MX-Cortana-CE-Legacy.onnx.json",
+          "es_MX-Cortana-CE-Legacy.onnx.json")
 
     required = ["smollm2-135m.gguf", "mobilenet_v3_small.tflite",
       "tiny_yolo_quant.tflite", "silero_vad.onnx",
-      "es_MX-cortana-19669-epoch-high.onnx",
-      "es_MX-cortana-19669-epoch-high.onnx.json"]
+      "es_MX-Cortana-CE-Legacy.onnx",
+      "es_MX-Cortana-CE-Legacy.onnx.json"]
     for name in required:
         p = OUT / name
         if not p.is_file() or p.stat().st_size == 0:
