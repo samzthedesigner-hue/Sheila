@@ -14,8 +14,6 @@ import android.view.Gravity
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.*
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -122,6 +120,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         ttsReady = result == TextToSpeech.SUCCESS
         if (ttsReady) {
             val locale = Locale.forLanguageTag("es-MX")
+            val femaleMexicanVoice = tts?.voices?.firstOrNull {
+                it.locale.language == "es" && it.locale.country.equals("MX", true) &&
+                    it.features.any { feature -> feature.contains("female", true) }
+            }
+            if (femaleMexicanVoice != null) tts?.voice = femaleMexicanVoice
             val available = tts?.setLanguage(locale) ?: TextToSpeech.LANG_MISSING_DATA
             tts?.setPitch(1.08f)
             tts?.setSpeechRate(0.94f)
@@ -174,8 +177,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     }
 
     private fun requestCameraAndCapture() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), cameraRequest)
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), cameraRequest)
             return
         }
         launchCamera()
