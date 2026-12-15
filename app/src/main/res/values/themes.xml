@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KaiDark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:colorBackground">@color/kai_bg_black</item>
+        <item name="colorSurface">@color/kai_surface_dark</item>
+        <item name="colorPrimary">@color/kai_cyan</item>
+        <item name="android:textColorPrimary">@color/kai_text_primary</item>
+    </style>
+</resources>
