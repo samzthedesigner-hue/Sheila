@@ -42,8 +42,8 @@ jobs:
           from pathlib import Path
           required = ["smollm2-135m.gguf", "mobilenet_v3_small.tflite",
             "tiny_yolo_quant.tflite", "silero_vad.onnx",
-            "es_MX-cortana-19669-epoch-high.onnx",
-            "es_MX-cortana-19669-epoch-high.onnx.json"]
+            "es_MX-Cortana-CE-Legacy.onnx",
+            "es_MX-Cortana-CE-Legacy.onnx.json"]
           root = Path("app/src/main/assets/models")
           for name in required:
               p = root / name
@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
-          for model in smollm2-135m.gguf mobilenet_v3_small.tflite tiny_yolo_quant.tflite silero_vad.onnx es_MX-cortana-19669-epoch-high.onnx es_MX-cortana-19669-epoch-high.onnx.json; do
+          for model in smollm2-135m.gguf mobilenet_v3_small.tflite tiny_yolo_quant.tflite silero_vad.onnx es_MX-Cortana-CE-Legacy.onnx es_MX-Cortana-CE-Legacy.onnx.json; do
             unzip -l "$APK" | grep -F "assets/models/$model" >/dev/null || { echo "APK missing $model"; exit 1; }
           done
           BYTES="$(stat -c%s "$APK")"
