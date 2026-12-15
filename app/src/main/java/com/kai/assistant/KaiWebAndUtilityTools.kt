@@ -6,8 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.common.InputImage
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -203,37 +201,4 @@ class KaiWebAndUtilityTools(private val context: Context) {
         return pdfFile
     }
 
-    // 6. QR Code Scanner (from Bitmap) & Barcode Generator
-    fun scanQrOrBarcode(bitmap: Bitmap, onResult: (List<String>) -> Unit) {
-        val image = InputImage.fromBitmap(bitmap, 0)
-        BarcodeScanning.getClient().process(image)
-            .addOnSuccessListener { codes ->
-                onResult(codes.mapNotNull { it.rawValue })
-            }
-            .addOnFailureListener {
-                onResult(emptyList())
-            }
-    }
-
-    fun generateBarcode(text: String, width: Int = 640, height: Int = 220): Bitmap {
-        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        canvas.drawColor(Color.WHITE)
-        val paint = Paint().apply { color = Color.BLACK }
-        var x = 24
-        text.forEach { ch ->
-            val code = ch.code
-            for (bit in 0..7) {
-                val active = ((code shr bit) and 1) == 1
-                val barWidth = if (active) 4 else 2
-                if (active && x + barWidth < width - 24) {
-                    canvas.drawRect(x.toFloat(), 20f, (x + barWidth).toFloat(), (height - 44).toFloat(), paint)
-                }
-                x += barWidth + 2
-            }
-        }
-        paint.textSize = 16f
-        canvas.drawText(text, 24f, (height - 14).toFloat(), paint)
-        return bmp
-    }
 }
