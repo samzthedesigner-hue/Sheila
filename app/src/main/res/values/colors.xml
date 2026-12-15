@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="kai_bg_black">#070A0F</color>
-    <color name="kai_surface_dark">#101622</color>
-    <color name="kai_card_dark">#162033</color>
+    <color name="kai_bg_black">#0A0E1A</color>
+    <color name="kai_surface_dark">#12192C</color>
+    <color name="kai_card_dark">#17223A</color>
     <color name="kai_cyan">#00D4FF</color>
     <color name="kai_green">#00FF41</color>
     <color name="kai_text_primary">#F2F7FF</color>
-    <color name="kai_text_muted">#8FA3BF</color>
+    <color name="kai_text_muted">#91A4C2</color>
 </resources>
