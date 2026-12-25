@@ -130,7 +130,7 @@ function init3D(){
  const loader=new GLTFLoader();
  const modelUrl="/api/character";
  // Fetch explicitly so HTTP, MIME, payload and GLTF parse failures are distinguishable.
- fetch(modelUrl,{method:"GET",cache:"no-store",headers:{"Accept":"model/gltf-binary, application/octet-stream"}})
+ fetch(modelUrl,{method:"GET",headers:{"Accept":"model/gltf-binary, application/octet-stream"}})
  .then(async response=>{
    if(!response.ok){const detail=(await response.text()).slice(0,180);throw new Error("Character API HTTP "+response.status+(detail?": "+detail:""));}
    const type=response.headers.get("content-type")||"unknown";
