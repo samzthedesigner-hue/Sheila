@@ -128,7 +128,7 @@ function init3D(){
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,130);camera.position.set(0,5.5,9);
  buildWorld();
  const loader=new GLTFLoader();
- const modelUrl="https://mint.gg/api/moving-packs/free/realistic-man";
+ const modelUrl="/api/character";
  loader.load(modelUrl,gltf=>{
  const model=gltf.scene;const clips=gltf.animations||[];
  addActor("player",{x:state.x,z:state.z},model,clips);
@@ -138,7 +138,7 @@ function init3D(){
  actors.enemy.root.rotation.y=Math.PI;
  modelReady=true;$("engine-status").textContent="3D WORLD READY";$("engine-status").classList.add("ready");
  if(!paused)msg("The city is ready. Find your contact near the market.");
- },undefined,error=>{assetFailed=true;$("engine-status").textContent="CHARACTER DOWNLOAD FAILED — RETRY WHEN ONLINE";console.error("Character asset failed",error);msg("Could not download the character model. Check connection, then reload.");});
+ },undefined,error=>{assetFailed=true;$("engine-status").textContent="CHARACTER DOWNLOAD FAILED — RETRY WHEN ONLINE";console.error("Character asset failed",error);msg("Character download failed. Reload to retry; details are in the browser console.");});
 }
 function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.15));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener("resize",resize);
