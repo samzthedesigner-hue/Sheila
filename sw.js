@@ -1,4 +1,4 @@
-const CACHE="other-side-pwa-v10";
+const CACHE="other-side-pwa-v11";
 const ASSET_CACHE="other-side-3d-assets-v1";
 const FILES=["./","./index.html","./style.css","./game.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
@@ -15,7 +15,7 @@ self.addEventListener("fetch",event=>{
     const response=await fetch(request);
     if(response.ok&&response.headers.get("content-type")?.includes("model/gltf-binary")){
      const copy=response.clone();
-     const head=new Uint8Array(await copy.clone().arrayBuffer().slice(0,4));
+     const head=new Uint8Array(await copy.arrayBuffer()).subarray(0,4);
      if(head[0]===103&&head[1]===108&&head[2]===84&&head[3]===70)await cache.put(request,response.clone());
     }
     return response;
