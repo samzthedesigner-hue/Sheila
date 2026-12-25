@@ -128,17 +128,21 @@ function init3D(){
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,130);camera.position.set(0,5.5,9);
  buildWorld();
  const loader=new GLTFLoader();
- const modelUrl="/api/character";
+ const modelUrl="/assets/realistic-man.glb.b64";
  // Fetch explicitly so HTTP, MIME, payload and GLTF parse failures are distinguishable.
  fetch(modelUrl,{method:"GET",headers:{"Accept":"model/gltf-binary, application/octet-stream"}})
  .then(async response=>{
    if(!response.ok){const detail=(await response.text()).slice(0,180);throw new Error("Character API HTTP "+response.status+(detail?": "+detail:""));}
-   const type=response.headers.get("content-type")||"unknown";
-   const bytes=await response.arrayBuffer();
-   if(bytes.byteLength<12)throw new Error("Character response is too small ("+bytes.byteLength+" bytes; "+type+")");
-   const magic=new TextDecoder().decode(new Uint8Array(bytes,0,4));
-   if(magic!=="glTF")throw new Error("Character response is not a GLB (signature: "+JSON.stringify(magic)+", MIME: "+type+")");
-   return new Promise((resolve,reject)=>loader.parse(bytes,"/",resolve,reject));
+   const encoded=(await response.text()).trim();
+   if(encoded.length<16)throw new Error("Bundled character asset is empty or incomplete.");
+   let binary;
+   try{binary=atob(encoded);}catch(error){throw new Error("Bundled character asset is not valid base64: "+error.message);}
+   const bytes=new Uint8Array(binary.length);
+   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+   if(bytes.byteLength<12)throw new Error("Bundled character asset is too small ("+bytes.byteLength+" bytes)");
+   const magic=new TextDecoder().decode(bytes.subarray(0,4));
+   if(magic!=="glTF")throw new Error("Bundled character asset is not a GLB (signature: "+JSON.stringify(magic)+")");
+   return new Promise((resolve,reject)=>loader.parse(bytes.buffer,"/",resolve,reject));
  })
  .then(gltf=>{
    try{
