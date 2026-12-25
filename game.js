@@ -23,6 +23,10 @@ function plane(parent,w,h,material,x,y,z,rx=0){const o=new THREE.Mesh(new THREE.
 function makeBuilding(x,z,w,d,h,wall,seed){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,w,h,d,wall,0,h/2,0);box(g,w+.18,.24,d+.18,M.roof,0,h+.12,0);
+ // Roof parapet, water tank and rooftop service details
+ for(const side of [-1,1])box(g,w+.22,.42,.12,M.concrete,0,h+.38,side*d/2);
+ box(g,.95,.9,.95,M.dark,w*.22,h+.72,-d*.18);
+ cylinder(g,.36,.36,.82,M.blue,-w*.22,h+.63,-d*.2,12);
  box(g,w+.12,.16,d+.12,M.concrete,0,.12,0);
  const floors=Math.max(1,Math.floor((h-1)/2.5)),cols=Math.max(2,Math.floor(w/1.45));
  for(let f=0;f<floors;f++){const yy=1.35+f*2.35;if(yy>h-1)continue;
@@ -31,6 +35,12 @@ function makeBuilding(x,z,w,d,h,wall,seed){
  box(g,.78,.09,.08,M.white,xx,yy-.58,d/2+.06);
  box(g,.78,.07,.08,M.white,xx,yy+.58,d/2+.06);
  box(g,.055,1.1,.07,M.white,xx-.4,yy,d/2+.07);
+ // Sills, lintels and shallow projecting balcony rails add real facade depth
+ if(f===0&&c%2===0){
+   box(g,.9,.07,.42,M.concrete,xx,yy-.66,d/2+.2);
+   box(g,.9,.055,.055,M.dark,xx,yy-.27,d/2+.4);
+   for(let rail=-1;rail<=1;rail++)box(g,.045,.28,.045,M.dark,xx+rail*.38,yy-.42,d/2+.4);
+ }
  }
  // Side windows
  for(let c=0;c<Math.max(1,Math.floor(d/2));c++){const zz=-d/2+.8+c*(d-1.6)/Math.max(1,Math.floor(d/2)-1);box(g,.05,.95,.7,M.glass,w/2+.03,yy,zz);}
@@ -40,6 +50,12 @@ function makeBuilding(x,z,w,d,h,wall,seed){
  box(g,Math.min(w*.82,4),.13,.8,seed%2?M.terracotta:M.blue,0,2.05,d/2+.42);
  for(let i=-1;i<=1;i++)box(g,.07,.62,.08,M.gold,i*.95,.9,d/2+.13);
  box(g,w*.45,.11,.16,M.gold,0,2.2,d/2+.12);
+ // Visible shop signboard and wall-mounted air-conditioning units
+ box(g,Math.min(w*.65,2.8),.38,.12,M.blue,0,2.58,d/2+.16);
+ for(const ax of [-1,1]){
+   box(g,.48,.32,.32,M.white,ax*(w/2-.36),1.55,-d/2-.18);
+   box(g,.34,.08,.34,M.dark,ax*(w/2-.36),1.36,-d/2-.18);
+ }
  return g;
 }
 function makeTree(x,z,scale=1){
@@ -75,9 +91,14 @@ function buildWorld(){
  const sun=new THREE.DirectionalLight("#ffe2b5",2.25);sun.position.set(-18,28,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.0003;scene.add(sun);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),M.sand);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
  // Asphalt carriageway, concrete gutters and pavements
- const road=new THREE.Mesh(new THREE.PlaneGeometry(10,100),M.asphalt);road.rotation.x=-Math.PI/2;road.position.set(0,.005,-12);road.receiveShadow=true;scene.add(road);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(10,100),new THREE.MeshStandardMaterial({color:"#343b3c",roughness:.98}));road.rotation.x=-Math.PI/2;road.position.set(0,.005,-12);road.receiveShadow=true;scene.add(road);
  for(const x of [-5.25,5.25]){const curb=new THREE.Mesh(new THREE.BoxGeometry(.35,.18,100),M.concrete);curb.position.set(x,.08,-12);curb.receiveShadow=true;scene.add(curb);}
  for(const x of [-7.1,7.1]){const path=new THREE.Mesh(new THREE.PlaneGeometry(3.3,100),M.concrete);path.rotation.x=-Math.PI/2;path.position.set(x,.015,-12);path.receiveShadow=true;scene.add(path);}
+ // Broken lane markings and subtle road-side drainage channels
+ for(const x of [-4.82,4.82]){
+   const drain=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,100),M.dark);drain.position.set(x,.035,-12);scene.add(drain);
+   for(let z=-55;z<35;z+=1.2){const slot=new THREE.Mesh(new THREE.BoxGeometry(.18,.018,.055),M.concrete);slot.position.set(x,.05,z);scene.add(slot);}
+ }
  for(let z=-55;z<35;z+=7){const line=new THREE.Mesh(new THREE.PlaneGeometry(.12,.0+3.1),M.gold);line.rotation.x=-Math.PI/2;line.position.set(0,.025,z);scene.add(line);}
  // Distinct mixed-use street facades, not block placeholders
  const walls=[M.cream,M.white,M.terracotta,M.blue,mat("#c4b39a"),mat("#a8b3a9")];
@@ -107,7 +128,7 @@ function init3D(){
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,130);camera.position.set(0,5.5,9);
  buildWorld();
  const loader=new GLTFLoader();
- const modelUrl="https://mint.gg/api/moving-packs/free/realistic-male-character";
+ const modelUrl="https://mint.gg/api/moving-packs/free/realistic-man";
  loader.load(modelUrl,gltf=>{
  const model=gltf.scene;const clips=gltf.animations||[];
  addActor("player",{x:state.x,z:state.z},model,clips);
@@ -117,7 +138,7 @@ function init3D(){
  actors.enemy.root.rotation.y=Math.PI;
  modelReady=true;$("engine-status").textContent="3D WORLD READY";$("engine-status").classList.add("ready");
  if(!paused)msg("The city is ready. Find your contact near the market.");
- },undefined,error=>{assetFailed=true;$("engine-status").textContent="3D CHARACTER ASSET FAILED TO LOAD — CHECK CONNECTION";console.error("Character asset failed",error);msg("The 3D character could not load. Check your connection and reload.");});
+ },undefined,error=>{assetFailed=true;$("engine-status").textContent="CHARACTER DOWNLOAD FAILED — RETRY WHEN ONLINE";console.error("Character asset failed",error);msg("Could not download the character model. Check connection, then reload.");});
 }
 function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.15));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener("resize",resize);
