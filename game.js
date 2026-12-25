@@ -129,16 +129,36 @@ function init3D(){
  buildWorld();
  const loader=new GLTFLoader();
  const modelUrl="/api/character";
- loader.load(modelUrl,gltf=>{
- const model=gltf.scene;const clips=gltf.animations||[];
- addActor("player",{x:state.x,z:state.z},model,clips);
- addActor("enemy",state.enemy,model,clips);
- addActor("friend",state.friend,model,clips);
- actors.friend.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color)o.material=o.material.clone();});
- actors.enemy.root.rotation.y=Math.PI;
- modelReady=true;$("engine-status").textContent="3D WORLD READY";$("engine-status").classList.add("ready");
- if(!paused)msg("The city is ready. Find your contact near the market.");
- },undefined,error=>{assetFailed=true;$("engine-status").textContent="CHARACTER DOWNLOAD FAILED — RETRY WHEN ONLINE";console.error("Character asset failed",error);msg("Character download failed. Reload to retry; details are in the browser console.");});
+ // Fetch explicitly so HTTP, MIME, payload and GLTF parse failures are distinguishable.
+ fetch(modelUrl,{method:"GET",cache:"no-store",headers:{"Accept":"model/gltf-binary, application/octet-stream"}})
+ .then(async response=>{
+   if(!response.ok){const detail=(await response.text()).slice(0,180);throw new Error("Character API HTTP "+response.status+(detail?": "+detail:""));}
+   const type=response.headers.get("content-type")||"unknown";
+   const bytes=await response.arrayBuffer();
+   if(bytes.byteLength<12)throw new Error("Character response is too small ("+bytes.byteLength+" bytes; "+type+")");
+   const magic=new TextDecoder().decode(new Uint8Array(bytes,0,4));
+   if(magic!=="glTF")throw new Error("Character response is not a GLB (signature: "+JSON.stringify(magic)+", MIME: "+type+")");
+   return new Promise((resolve,reject)=>loader.parse(bytes,"/",resolve,reject));
+ })
+ .then(gltf=>{
+   try{
+     const model=gltf.scene;const clips=gltf.animations||[];
+     addActor("player",{x:state.x,z:state.z},model,clips);
+     addActor("enemy",state.enemy,model,clips);
+     addActor("friend",state.friend,model,clips);
+     actors.friend.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color)o.material=o.material.clone();});
+     actors.enemy.root.rotation.y=Math.PI;
+     modelReady=true;$("engine-status").textContent="3D WORLD READY";$("engine-status").classList.add("ready");
+     if(!paused)msg("The city is ready. Find your contact near the market.");
+   }catch(error){throw new Error("Character loaded but setup failed: "+(error.message||error));}
+ })
+ .catch(error=>{
+   assetFailed=true;
+   const detail=String(error&&error.message||error).slice(0,150);
+   $("engine-status").textContent="CHARACTER ERROR: "+detail;
+   console.error("Character asset failed:",error);
+   msg("Character could not load: "+detail);
+ });
 }
 function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.15));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener("resize",resize);
