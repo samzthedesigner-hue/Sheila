@@ -29,7 +29,7 @@ function buildScene(){verts=[];cube(0,-.16,-5,42,.3,60,"#65746b");cube(0,-.01,-5
 for(let z=-30;z<22;z+=5){cube(-7,.9,z,3.8,1.8,4,"#9a8068");cube(7,1.2,z-1,4,2.4,4,"#77877d");cube(-7,1.85,z,3.9,.12,4.1,"#b39a7d");cube(7,2.45,z-1,4.1,.12,4.1,"#b39a7d");}
 for(let z=-28;z<20;z+=5)cube(0,.015,z, .13,.02,2.2,"#d7c99c");
 cube(-3.5,.55,-3,1.5,1.1,1.1,"#b58c5d");cube(3.5,.55,-9,1.4,1.1,1.2,"#6c8d81");cube(-5.5,.75,-13,1.8,1.5,1.4,"#8a7966");
-cube(0,.02,0,42,.04,60,"#53645b");
+
 person(state.friend.x,state.friend.z,"#547f7a");person(state.enemy.x,state.enemy.z,"#854f45",true);person(state.x,state.z,"#d3a96a");
 }
 function perspective(fovy,aspect,near,far){const f=1/Math.tan(fovy/2),nf=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]);}
