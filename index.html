@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><meta name="description" content="The Other Side — an offline-first action and life-simulation game prototype.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
+<title>The Other Side — Prototype</title>
+</head>
+<body>
+<div id="rotate"><div class="rotate-card"><div class="rotate-icon">↻</div><h2>Turn your phone sideways</h2><p>This game is designed for landscape play.</p></div></div>
+<main id="game">
+<canvas id="world" aria-label="Game world"></canvas>
+<header class="topbar"><div class="brand"><span class="brand-mark">TS</span><span><b>THE OTHER SIDE</b><small>PROTOTYPE 0.1 · OFFLINE</small></span></div><div class="mission"><small>CURRENT OBJECTIVE</small><b id="objective">Find the person waiting near the market</b></div><button id="pause" class="icon-btn" aria-label="Pause">Ⅱ</button></header>
+<section class="status"><div class="status-card"><small>CONDITION</small><b id="condition">Fit</b><span id="injury">No visible injuries</span></div><div class="status-card"><small>STAMINA</small><div class="meter"><i id="stamina"></i></div></div><div class="status-card"><small>TIME</small><b id="clock">16:40</b><span id="weather">Overcast</span></div><div class="status-card"><small>WALLET</small><b id="cash">₦8,500</b><span>Local currency</span></div></section>
+<div id="toast" role="status"></div>
+<div class="controls">
+<div class="left-controls"><div id="stick" class="stick"><div id="knob"></div></div><span class="control-label">MOVE</span></div>
+<div class="right-controls"><button class="action dodge" data-action="dodge">DODGE</button><button class="action punch" data-action="punch">PUNCH</button><button class="action kick" data-action="kick">KICK</button><button class="action grapple" data-action="grapple">GRAB</button><button class="action interact" data-action="interact">ACT</button></div>
+</div>
+<div id="pause-panel" class="modal hidden"><div class="modal-card"><p class="eyebrow">THE OTHER SIDE</p><h1>Take a breath.</h1><p>Your progress is saved on this device. The prototype runs without a network connection after its first load.</p><div class="modal-actions"><button id="resume" class="primary">Resume</button><button id="reset" class="secondary">New session</button></div></div></div>
+<div id="intro" class="modal"><div class="modal-card intro-card"><p class="eyebrow">A GROUNDED OPEN-WORLD STORY</p><h1>THE OTHER SIDE</h1><p class="lead">A city doesn't stop living when you look away.</p><p>You're an ordinary person trying to keep life together. A message from someone close to you leads to a meeting at the market — and a problem that may be bigger than it looks.</p><div class="intro-meta"><span>EXPLORE</span><span>FIGHT</span><span>LIVE</span><span>RECOVER</span></div><button id="start" class="primary">Enter the city</button><small>Landscape · Touch controls · Offline-ready</small></div></div>
+</main><script src="./game.js"></script>
+</body></html>
