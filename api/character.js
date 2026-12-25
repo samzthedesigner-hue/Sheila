@@ -20,6 +20,11 @@ export default async function handler(req, res) {
       const preview = bytes.toString("utf8", 0, Math.min(bytes.length, 400));
       return res.status(502).send("Character source did not return a GLB file: " + preview);
     }
+    if (req.query?.format === "base64") {
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).send(bytes.toString("base64"));
+    }
     res.setHeader("Content-Type", "model/gltf-binary");
     res.setHeader("Content-Length", String(bytes.length));
     res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=604800");
