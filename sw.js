@@ -1,4 +1,4 @@
-const CACHE="other-side-pwa-v11";
+const CACHE="other-side-pwa-v12";
 const ASSET_CACHE="other-side-3d-assets-v1";
 const FILES=["./","./index.html","./style.css","./game.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
